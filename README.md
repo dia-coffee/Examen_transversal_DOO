@@ -258,6 +258,11 @@ Se completará cuando exista la primera versión ejecutable: clonar el repositor
 - Los commits describen el cambio concreto realizado
 - Cada integrante trabaja desde su propia cuenta de GitHub
 
+## Herramientas utilizadas para escribir este Readme 
+https://www.aluracursos.com/blog/como-escribir-un-readme-increible-en-tu-github}
+https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables
+https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+
 ## Créditos
 
 Proyecto desarrollado por Diana Fuentes Godoy y Leslie Henríquez Cayuqueo (sección 004D) para la asignatura DSY1102 – Programación Orientada a Objetos. Docente: Arturo Vargas.
