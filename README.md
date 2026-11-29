@@ -16,7 +16,7 @@ Aplicación de escritorio en JavaFX para registrar, consultar, buscar, editar y 
 
 ## Contexto del problema
 
-RutaLimpia es un servicio de limpieza especializada (ficticio) que atiende solicitudes de **limpieza de vidrios** y de **limpieza de tapices**. Hasta ahora llevaba el registro en planillas, lo que provocaba códigos duplicados, errores de cobro y dificultades de seguimiento.
+RutaLimpia es un servicio de limpieza especializada que atiende solicitudes de **limpieza de vidrios** y de **limpieza de tapices**. Hasta ahora llevaba el registro en planillas, lo que provocaba códigos duplicados, errores de cobro y dificultades de seguimiento.
 
 La aplicación busca reemplazar las planillas y permitir:
 
