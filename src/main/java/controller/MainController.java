@@ -3,6 +3,7 @@ package controller;
 import dao.ContratanteMySQLDAO;
 import dao.OrdenLimpiezaMySQLDAO;
 import dao.PersistenciaException;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -126,7 +127,6 @@ public class MainController {
     }
 
     private void configurarInteraccionTabla() {
-        // Doble clic para editar y menú contextual con clic derecho
         tablaOrdenes.setRowFactory(tv -> {
             TableRow<OrdenLimpieza> row = new TableRow<>();
 
@@ -143,7 +143,7 @@ public class MainController {
             menuContextual.getItems().addAll(itemEditar, itemAvanzar, itemEliminar);
 
             row.contextMenuProperty().bind(
-                    javafx.beans.binding.Bindings.when(row.emptyProperty())
+                    Bindings.when(row.emptyProperty())
                             .then((ContextMenu) null)
                             .otherwise(menuContextual)
             );
@@ -157,7 +157,6 @@ public class MainController {
             return row;
         });
 
-        // Atajos de teclado: Suprimir para eliminar, Enter para editar
         tablaOrdenes.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.DELETE) {
                 onEliminarOrden();
@@ -273,6 +272,7 @@ public class MainController {
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText("¿Eliminar la orden " + seleccionada.getCodigo() + "?");
         confirmacion.setContentText("Esta acción eliminará el registro de MySQL de forma permanente.");
+        aplicarEstilo(confirmacion);
 
         Optional<ButtonType> resultado = confirmacion.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
@@ -315,6 +315,14 @@ public class MainController {
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
+        aplicarEstilo(alert);
         alert.showAndWait();
+    }
+
+    private void aplicarEstilo(Alert alert) {
+        var cssUrl = getClass().getResource("/view/estilos.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
     }
 }
