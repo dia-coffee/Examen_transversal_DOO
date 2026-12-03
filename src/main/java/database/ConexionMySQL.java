@@ -16,6 +16,7 @@ public final class ConexionMySQL {
 
     public static Connection abrir() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
+
     }
 
     public static void cerrar(Connection con) {
