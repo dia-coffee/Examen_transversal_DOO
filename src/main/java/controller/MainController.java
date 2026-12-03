@@ -8,16 +8,24 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import model.OrdenLimpieza;
@@ -31,6 +39,11 @@ import java.util.Optional;
 
 public class MainController {
 
+    @FXML private Label lblTotalOrdenes;
+    @FXML private Label lblPendientes;
+    @FXML private Label lblEnProceso;
+    @FXML private Label lblTotalGeneral;
+
     @FXML private TextField txtBuscar;
     @FXML private ComboBox<String> cmbFiltroEstado;
     @FXML private TableView<OrdenLimpieza> tablaOrdenes;
@@ -43,7 +56,6 @@ public class MainController {
     @FXML private TableColumn<OrdenLimpieza, String> colValor;
     @FXML private TextArea txtResumen;
     @FXML private Label lblEstadoBarra;
-    @FXML private Label lblTotalGeneral;
 
     private final RutaLimpiaRepository repository;
     private final ObservableList<OrdenLimpieza> datosTabla = FXCollections.observableArrayList();
@@ -59,6 +71,7 @@ public class MainController {
     @FXML
     public void initialize() {
         configurarColumnas();
+        configurarInteraccionTabla();
         configurarFiltros();
         recargarTabla();
 
@@ -86,7 +99,72 @@ public class MainController {
                 String.format("$%,.0f", data.getValue().calcularValor())
         ));
 
+        // Píldoras visuales de color para la columna Estado
+        colEstado.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String estado, boolean empty) {
+                super.updateItem(estado, empty);
+                if (empty || estado == null) {
+                    setGraphic(null);
+                    setText(null);
+                } else {
+                    Label badge = new Label(estado);
+                    badge.getStyleClass().clear();
+                    switch (estado.toUpperCase()) {
+                        case "PENDIENTE" -> badge.getStyleClass().add("badge-pendiente");
+                        case "EN PROCESO" -> badge.getStyleClass().add("badge-proceso");
+                        default -> badge.getStyleClass().add("badge-finalizada");
+                    }
+                    setGraphic(badge);
+                    setAlignment(Pos.CENTER);
+                    setText(null);
+                }
+            }
+        });
+
         tablaOrdenes.setItems(datosTabla);
+    }
+
+    private void configurarInteraccionTabla() {
+        // Doble clic para editar y menú contextual con clic derecho
+        tablaOrdenes.setRowFactory(tv -> {
+            TableRow<OrdenLimpieza> row = new TableRow<>();
+
+            ContextMenu menuContextual = new ContextMenu();
+            MenuItem itemEditar = new MenuItem("Editar orden");
+            itemEditar.setOnAction(e -> onEditarOrden());
+
+            MenuItem itemAvanzar = new MenuItem("Avanzar estado");
+            itemAvanzar.setOnAction(e -> onCambiarEstado());
+
+            MenuItem itemEliminar = new MenuItem("Eliminar orden");
+            itemEliminar.setOnAction(e -> onEliminarOrden());
+
+            menuContextual.getItems().addAll(itemEditar, itemAvanzar, itemEliminar);
+
+            row.contextMenuProperty().bind(
+                    javafx.beans.binding.Bindings.when(row.emptyProperty())
+                            .then((ContextMenu) null)
+                            .otherwise(menuContextual)
+            );
+
+            row.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !row.isEmpty()) {
+                    abrirFormulario(row.getItem());
+                }
+            });
+
+            return row;
+        });
+
+        // Atajos de teclado: Suprimir para eliminar, Enter para editar
+        tablaOrdenes.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.DELETE) {
+                onEliminarOrden();
+            } else if (event.getCode() == KeyCode.ENTER) {
+                onEditarOrden();
+            }
+        });
     }
 
     private void configurarFiltros() {
@@ -104,10 +182,17 @@ public class MainController {
             String texto = txtBuscar.getText();
             String estado = cmbFiltroEstado.getValue();
             List<OrdenLimpieza> filtradas = repository.buscar(texto, estado);
+            List<OrdenLimpieza> todas = repository.listarOrdenes();
+
+            long pendientes = todas.stream().filter(o -> "PENDIENTE".equalsIgnoreCase(o.getEstado())).count();
+            long enProceso = todas.stream().filter(o -> "EN PROCESO".equalsIgnoreCase(o.getEstado())).count();
 
             datosTabla.setAll(filtradas);
-            lblTotalGeneral.setText(String.format("Total General: $%,.0f", repository.calcularTotalGeneral()));
-            lblEstadoBarra.setText("Mostrando " + filtradas.size() + " orden(es).");
+            lblTotalOrdenes.setText(String.valueOf(todas.size()));
+            lblPendientes.setText(String.valueOf(pendientes));
+            lblEnProceso.setText(String.valueOf(enProceso));
+            lblTotalGeneral.setText(String.format("$%,.0f", repository.calcularTotalGeneral()));
+            lblEstadoBarra.setText("Mostrando " + filtradas.size() + " de " + todas.size() + " órdenes.");
         } catch (PersistenciaException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error de Base de Datos", e.getMessage());
         }
@@ -122,6 +207,19 @@ public class MainController {
     @FXML
     private void onRecargar() {
         recargarTabla();
+    }
+
+    @FXML
+    private void onCopiarResumen() {
+        String resumen = txtResumen.getText();
+        if (resumen == null || resumen.isBlank()) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Sin selección", "Seleccione una orden para copiar su resumen.");
+            return;
+        }
+        ClipboardContent content = new ClipboardContent();
+        content.putString(resumen);
+        Clipboard.getSystemClipboard().setContent(content);
+        lblEstadoBarra.setText("Resumen copiado al portapapeles.");
     }
 
     @FXML
@@ -174,7 +272,7 @@ public class MainController {
         Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText("¿Eliminar la orden " + seleccionada.getCodigo() + "?");
-        confirmacion.setContentText("Se eliminará de forma permanente de MySQL.");
+        confirmacion.setContentText("Esta acción eliminará el registro de MySQL de forma permanente.");
 
         Optional<ButtonType> resultado = confirmacion.showAndWait();
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
