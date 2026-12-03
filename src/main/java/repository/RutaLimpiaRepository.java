@@ -4,7 +4,7 @@ import dao.ContratanteDAO;
 import dao.OrdenLimpiezaDAO;
 import model.Contratante;
 import model.OrdenLimpieza;
-
+import model.ValidacionException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -32,6 +32,16 @@ public class RutaLimpiaRepository {
         return contratanteDAO.buscarPorCodigo(codigo.trim().toUpperCase());
     }
 
+    public void registrarContratante(Contratante contratante) {
+        if (contratante == null) {
+            throw new ValidacionException("El contratante no puede ser nulo.");
+        }
+        if (contratanteDAO.buscarPorCodigo(contratante.getCodigo()) != null) {
+            throw new ValidacionException("Ya existe un contratante con el código " + contratante.getCodigo() + ".");
+        }
+        contratanteDAO.guardar(contratante);
+    }
+
     public List<OrdenLimpieza> listarOrdenes() {
         return ordenDAO.listar();
     }
@@ -56,7 +66,6 @@ public class RutaLimpiaRepository {
             throw new ValidacionException("No existe la orden " + orden.getCodigo() + " para actualizar.");
         }
 
-        // Regla R2 también al reasignar a otro contratante
         String codigoAnterior = existente.getContratante().getCodigo();
         String codigoNuevo = orden.getContratante().getCodigo();
         if (!codigoAnterior.equalsIgnoreCase(codigoNuevo)) {
@@ -73,7 +82,6 @@ public class RutaLimpiaRepository {
         ordenDAO.eliminar(codigo.trim().toUpperCase());
     }
 
-    // Sobrecarga 1: búsqueda exacta por código
     public OrdenLimpieza buscar(String codigo) {
         if (codigo == null || codigo.trim().isEmpty()) {
             return null;
@@ -81,7 +89,6 @@ public class RutaLimpiaRepository {
         return ordenDAO.buscarPorCodigo(codigo.trim().toUpperCase());
     }
 
-    // Sobrecarga 2: búsqueda filtrada por texto y estado
     public List<OrdenLimpieza> buscar(String texto, String estado) {
         String filtroTexto = (texto == null) ? "" : texto.trim().toLowerCase();
         String filtroEstado = (estado == null) ? "TODOS" : estado.trim().toUpperCase();
@@ -105,7 +112,6 @@ public class RutaLimpiaRepository {
         return resultado;
     }
 
-    // Cálculo total polimórfico
     public double calcularTotalGeneral() {
         double total = 0.0;
         for (OrdenLimpieza orden : ordenDAO.listar()) {
