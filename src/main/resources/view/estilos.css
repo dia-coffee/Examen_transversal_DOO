@@ -216,3 +216,46 @@
     -fx-font-weight: bold;
     -fx-text-fill: #0284C7;
 }
+/* ===== CUADROS DE DIÁLOGO (ALERT) ===== */
+.dialog-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-font-family: "Segoe UI", "Ubuntu", "Sans-Serif";
+    -fx-font-size: 13px;
+}
+
+.dialog-pane .header-panel {
+    -fx-background-color: #F0FDFA;
+    -fx-border-color: transparent transparent #99F6E4 transparent;
+}
+
+.dialog-pane .header-panel .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F766E;
+}
+
+.dialog-pane .content.label {
+    -fx-text-fill: #1E293B;
+    -fx-padding: 12 16 12 16;
+}
+
+.dialog-pane .button-bar .button {
+    -fx-background-color: #E2E8F0;
+    -fx-text-fill: #1E293B;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+
+.dialog-pane .button-bar .button:hover {
+    -fx-background-color: #CBD5E1;
+}
+
+.dialog-pane .button-bar .button:default {
+    -fx-background-color: #0F766E;
+    -fx-text-fill: #FFFFFF;
+}
+
+.dialog-pane .button-bar .button:default:hover {
+    -fx-background-color: #115E59;
+}
