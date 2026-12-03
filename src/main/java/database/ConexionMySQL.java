@@ -24,6 +24,7 @@ public final class ConexionMySQL {
                 con.close();
             } catch (SQLException ignored) {
 
+
             }
         }
     }
