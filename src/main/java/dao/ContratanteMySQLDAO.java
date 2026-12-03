@@ -2,6 +2,7 @@ package dao;
 
 import database.ConexionMySQL;
 import model.Contratante;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,7 +15,7 @@ public class ContratanteMySQLDAO implements ContratanteDAO {
     @Override
     public List<Contratante> listar() {
         List<Contratante> lista = new ArrayList<>();
-        String sql = "SELECT CODIGO, NOMBRE, CORREO FROM CONTRATANTE ORDER BY NOMBRE";
+        String sql = "SELECT CODIGO, NOMBRE, CORREO FROM CONTRATANTE ORDER BY CODIGO";
 
         try (Connection con = ConexionMySQL.abrir();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -40,7 +41,7 @@ public class ContratanteMySQLDAO implements ContratanteDAO {
         try (Connection con = ConexionMySQL.abrir();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
-            ps.setString(1, codigo);
+            ps.setString(1, codigo.trim().toUpperCase());
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return new Contratante(
@@ -52,7 +53,7 @@ public class ContratanteMySQLDAO implements ContratanteDAO {
                 return null;
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("Error al buscar el contratante " + codigo + ".", e);
+            throw new PersistenciaException("Error al buscar el contratante " + codigo + " en MySQL.", e);
         }
     }
 
@@ -71,10 +72,7 @@ public class ContratanteMySQLDAO implements ContratanteDAO {
                 throw new PersistenciaException("No se pudo registrar el contratante.");
             }
         } catch (SQLException e) {
-            if (e.getErrorCode() == 1062) {
-                throw new PersistenciaException("Ya existe un contratante con ese código o correo registrado.", e);
-            }
-            throw new PersistenciaException("Error al guardar el contratante en MySQL.", e);
+            throw new PersistenciaException("Error al guardar el contratante " + contratante.getCodigo() + ".", e);
         }
     }
 }
