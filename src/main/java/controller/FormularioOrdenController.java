@@ -24,6 +24,7 @@ public class FormularioOrdenController {
     @FXML private TextField txtCodigo;
     @FXML private ComboBox<String> cmbTipo;
     @FXML private ComboBox<Contratante> cmbContratante;
+    @FXML private Label lblCupoContratante;
     @FXML private CheckBox chkNuevoContratante;
 
     @FXML private VBox boxNuevoContratante;
@@ -42,6 +43,8 @@ public class FormularioOrdenController {
     @FXML private VBox boxTapices;
     @FXML private ComboBox<String> cmbMaterial;
     @FXML private ComboBox<String> cmbTratamiento;
+
+    @FXML private Label lblValorEstimado;
 
     private RutaLimpiaRepository repository;
     private OrdenLimpieza ordenEnEdicion;
@@ -76,8 +79,18 @@ public class FormularioOrdenController {
             }
         });
 
-        cmbTipo.valueProperty().addListener((obs, oldVal, newVal) -> actualizarPanelSubtipo(newVal));
+        cmbTipo.valueProperty().addListener((obs, oldVal, newVal) -> {
+            actualizarPanelSubtipo(newVal);
+            recalcularVistaPrevia();
+        });
         chkNuevoContratante.selectedProperty().addListener((obs, oldVal, esNuevo) -> actualizarPanelContratante(esNuevo));
+        cmbContratante.valueProperty().addListener((obs, oldVal, seleccionado) -> actualizarCupoContratante(seleccionado));
+
+        txtCantidadVisitas.textProperty().addListener((obs, o, n) -> recalcularVistaPrevia());
+        txtMetrosCuadrados.textProperty().addListener((obs, o, n) -> recalcularVistaPrevia());
+        cmbAcceso.valueProperty().addListener((obs, o, n) -> recalcularVistaPrevia());
+        cmbMaterial.valueProperty().addListener((obs, o, n) -> recalcularVistaPrevia());
+        cmbTratamiento.valueProperty().addListener((obs, o, n) -> recalcularVistaPrevia());
     }
 
     public void inicializarDatos(RutaLimpiaRepository repository, OrdenLimpieza ordenEditar) {
@@ -111,6 +124,21 @@ public class FormularioOrdenController {
                 cmbMaterial.setValue(tapices.getMaterial());
                 cmbTratamiento.setValue(tapices.getTratamiento());
             }
+            recalcularVistaPrevia();
+        }
+    }
+
+    private void actualizarCupoContratante(Contratante contratante) {
+        if (contratante == null || repository == null) {
+            lblCupoContratante.setText("Cupo Regla R2: seleccione un contratante");
+            return;
+        }
+        try {
+            long usadas = repository.listarOrdenes().stream()
+                    .filter(o -> o.getContratante().getCodigo().equalsIgnoreCase(contratante.getCodigo()))
+                    .count();
+            lblCupoContratante.setText("Cupo Regla R2: " + usadas + " / " + RutaLimpiaRepository.MAX_ORDENES_POR_CONTRATANTE + " solicitudes utilizadas");
+        } catch (Exception ignored) {
         }
     }
 
@@ -118,6 +146,11 @@ public class FormularioOrdenController {
         cmbContratante.setDisable(esNuevo);
         boxNuevoContratante.setVisible(esNuevo);
         boxNuevoContratante.setManaged(esNuevo);
+        if (esNuevo) {
+            lblCupoContratante.setText("Cupo Regla R2: 0 / " + RutaLimpiaRepository.MAX_ORDENES_POR_CONTRATANTE + " (nuevo contratante)");
+        } else {
+            actualizarCupoContratante(cmbContratante.getValue());
+        }
         if (txtCodigo.getScene() != null && txtCodigo.getScene().getWindow() instanceof Stage stage) {
             stage.sizeToScene();
         }
@@ -134,6 +167,34 @@ public class FormularioOrdenController {
         }
     }
 
+    private void recalcularVistaPrevia() {
+        try {
+            int visitas = Integer.parseInt(txtCantidadVisitas.getText().trim());
+            if (visitas <= 0) {
+                lblValorEstimado.setText("$0");
+                return;
+            }
+
+            double estimado;
+            if ("VIDRIOS".equals(cmbTipo.getValue())) {
+                int metros = Integer.parseInt(txtMetrosCuadrados.getText().trim());
+                if (metros <= 0) {
+                    lblValorEstimado.setText("$0");
+                    return;
+                }
+                double tarifa = "ESPECIAL".equals(cmbAcceso.getValue()) ? 150.0 : 50.0;
+                estimado = visitas * metros * tarifa;
+            } else {
+                double tarifaMaterial = "CUERO".equals(cmbMaterial.getValue()) ? 3500.0 : 2000.0;
+                double recargo = "PROFUNDO".equals(cmbTratamiento.getValue()) ? 500.0 : 0.0;
+                estimado = visitas * (tarifaMaterial + recargo);
+            }
+            lblValorEstimado.setText(String.format("$%,.0f", estimado));
+        } catch (Exception e) {
+            lblValorEstimado.setText("$0");
+        }
+    }
+
     @FXML
     private void onGuardar() {
         try {
@@ -146,7 +207,6 @@ public class FormularioOrdenController {
                 );
                 repository.registrarContratante(contratante);
 
-                // Dejarlo seleccionado en el combo por si algún campo de la orden requiere corrección
                 cmbContratante.getItems().add(contratante);
                 cmbContratante.setValue(contratante);
                 chkNuevoContratante.setSelected(false);
@@ -216,6 +276,12 @@ public class FormularioOrdenController {
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
+
+        var cssUrl = getClass().getResource("/view/estilos.css");
+        if (cssUrl != null) {
+            alert.getDialogPane().getStylesheets().add(cssUrl.toExternalForm());
+        }
+
         alert.showAndWait();
     }
 }

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.FormularioOrdenController"
+      stylesheets="@estilos.css"
+      styleClass="root-pane"
+      spacing="12.0" prefWidth="520.0">
+
+    <!-- Cabecera -->
+    <VBox styleClass="header-bar" spacing="2.0">
+        <Label fx:id="lblTitulo" text="Registrar Orden de Limpieza" styleClass="header-title"/>
+        <Label text="Complete los datos generales y específicos del servicio" styleClass="header-subtitle"/>
+    </VBox>
+
+    <VBox spacing="12.0">
+        <padding>
+            <Insets top="4.0" right="18.0" bottom="16.0" left="18.0"/>
+        </padding>
+
+        <!-- Datos generales -->
+        <VBox styleClass="card-panel" spacing="10.0">
+            <Label text="1. Datos Generales y Contratante" styleClass="section-title"/>
+            <GridPane hgap="10.0" vgap="10.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="160.0" prefWidth="170.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Código Orden (LIM-0000):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCodigo" promptText="Ej. LIM-0005"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Tipo de Servicio:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cmbTipo" maxWidth="Infinity"
+                          GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Contratante:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <VBox spacing="5.0" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                    <ComboBox fx:id="cmbContratante" maxWidth="Infinity"/>
+                    <Label fx:id="lblCupoContratante" text="Cupo Regla R2: seleccione un contratante"
+                           styleClass="quota-label"/>
+                    <CheckBox fx:id="chkNuevoContratante" text="Registrar nuevo contratante en este flujo"/>
+                </VBox>
+            </GridPane>
+
+            <!-- Panel dinámico para crear nuevo contratante -->
+            <VBox fx:id="boxNuevoContratante" spacing="8.0" visible="false" managed="false" styleClass="sub-panel">
+                <Label text="Nuevo Contratante" styleClass="section-title"/>
+                <GridPane hgap="10.0" vgap="8.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="148.0" prefWidth="158.0"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Código (ENT-0000):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNuevoContratanteCodigo" promptText="Ej. ENT-0003"
+                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Nombre:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNuevoContratanteNombre" promptText="Ej. TORRE COSTANERA"
+                               GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                    <Label text="Correo:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtNuevoContratanteCorreo" promptText="Ej. CONTACTO@COSTANERA.CL"
+                               GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                </GridPane>
+            </VBox>
+
+            <GridPane hgap="10.0" vgap="10.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="160.0" prefWidth="170.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Descripción:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtDescripcion" promptText="Ej. LIMPIEZA FACHADA NORTE"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Cantidad Visitas (1-100):" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="txtCantidadVisitas" promptText="Ej. 2"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Estado:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="cmbEstado" maxWidth="Infinity"
+                          GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            </GridPane>
+        </VBox>
+
+        <!-- Datos específicos dinámicos -->
+        <VBox styleClass="card-panel" spacing="8.0">
+            <!-- VIDRIOS -->
+            <VBox fx:id="boxVidrios" spacing="8.0">
+                <Label text="2. Detalle Específico — Limpieza de Vidrios" styleClass="section-title"/>
+                <GridPane hgap="10.0" vgap="10.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="160.0" prefWidth="170.0"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Metros Cuadrados (1-500):" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <TextField fx:id="txtMetrosCuadrados" promptText="Ej. 120"
+                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Tipo de Acceso:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbAcceso" maxWidth="Infinity"
+                              GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                </GridPane>
+            </VBox>
+
+            <!-- TAPICES -->
+            <VBox fx:id="boxTapices" spacing="8.0" visible="false" managed="false">
+                <Label text="2. Detalle Específico — Limpieza de Tapices" styleClass="section-title"/>
+                <GridPane hgap="10.0" vgap="10.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="160.0" prefWidth="170.0"/>
+                        <ColumnConstraints hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Material del Tapiz:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbMaterial" maxWidth="Infinity"
+                              GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                    <Label text="Tratamiento:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <ComboBox fx:id="cmbTratamiento" maxWidth="Infinity"
+                              GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                </GridPane>
+            </VBox>
+        </VBox>
+
+        <!-- Banner interactivo de cálculo estimado -->
+        <HBox alignment="CENTER_LEFT" styleClass="preview-banner">
+            <Label text="Valor Estimado del Servicio:" style="-fx-font-weight: bold; -fx-text-fill: #0F766E;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblValorEstimado" text="\$0" styleClass="kpi-value-money"/>
+        </HBox>
+
+        <!-- Botones -->
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <Button text="Cancelar" onAction="#onCancelar"/>
+            <Button text="Guardar Orden" onAction="#onGuardar" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</VBox>
