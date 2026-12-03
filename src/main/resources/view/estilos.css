@@ -216,6 +216,7 @@
     -fx-font-weight: bold;
     -fx-text-fill: #0284C7;
 }
+
 /* ===== CUADROS DE DIÁLOGO (ALERT) ===== */
 .dialog-pane {
     -fx-background-color: #FFFFFF;
