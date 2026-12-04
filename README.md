@@ -30,7 +30,7 @@ La aplicación reemplaza las planillas y permite:
 | Integrante | Usuario de GitHub | Áreas principales |
 |---|---|---|
 | Diana Fuentes Godoy | [@dia-coffee](https://github.com/dia-coffee) | Base de datos y vistas. |
-| Leslie Henríquez Cayuqueo | [@cosmolinda](https://github.com/cosmolinda) | desarrollador. |
+| Leslie Henríquez Cayuqueo | [@cosmolinda](https://github.com/cosmolinda) | Modelo OOP, lógica de negocio y controladores  |
 
 - **Sección:** 004D
 - **Docente:** Arturo Vargas
