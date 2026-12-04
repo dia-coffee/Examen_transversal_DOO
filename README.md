@@ -53,8 +53,8 @@ La aplicación reemplaza las planillas y permite:
 **Modelo y base de datos**
 
 - [x] Clases del modelo con atributos privados tipados, constructores y getters/setters
-- [ ] Script SQL depurado (tablas, restricciones y datos ficticios) en `database/`
-- [ ] MER normalizado (3FN) en `database/`, coherente con el script
+- [x] Script SQL depurado (tablas, restricciones y datos ficticios) en `database/`
+- [x] MER normalizado (3FN) en `database/`, coherente con el script
 
 **Cierre**
 
@@ -182,7 +182,7 @@ El diagrama omite constructores y métodos de acceso. Todas las clases del model
 
 ## Base de datos
 
-![Modelo entidad-relación de RutaLimpia](poner el mer actualizado)
+![Modelo entidad-relación de RutaLimpia](database/MER_RutaLimpia.png)
 
 - **Motor:** MySQL 8.0.16 o superior (las restricciones `CHECK` se aplican desde esa versión).
 - **Tablas:** `CONTRATANTE`, `ORDEN_LIMPIEZA` (campos comunes y columna `TIPO`), `LIMPIEZA_VIDRIOS` y `LIMPIEZA_TAPICES` (una tabla por subtipo, cuya clave primaria es a la vez clave foránea hacia `ORDEN_LIMPIEZA`).
