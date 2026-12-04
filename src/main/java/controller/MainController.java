@@ -1,7 +1,5 @@
 package controller;
 
-import dao.ContratanteMySQLDAO;
-import dao.OrdenLimpiezaMySQLDAO;
 import dao.PersistenciaException;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
@@ -32,7 +30,6 @@ import javafx.stage.Stage;
 import model.OrdenLimpieza;
 import model.ValidacionException;
 import repository.RutaLimpiaRepository;
-
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
@@ -60,10 +57,6 @@ public class MainController {
 
     private final RutaLimpiaRepository repository;
     private final ObservableList<OrdenLimpieza> datosTabla = FXCollections.observableArrayList();
-
-    public MainController() {
-        this(new RutaLimpiaRepository(new OrdenLimpiezaMySQLDAO(), new ContratanteMySQLDAO()));
-    }
 
     public MainController(RutaLimpiaRepository repository) {
         this.repository = Objects.requireNonNull(repository, "RutaLimpiaRepository no puede ser nulo.");
@@ -100,7 +93,6 @@ public class MainController {
                 String.format("$%,.0f", data.getValue().calcularValor())
         ));
 
-        // Píldoras visuales de color para la columna Estado
         colEstado.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(String estado, boolean empty) {
