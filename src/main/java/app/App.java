@@ -31,6 +31,7 @@ public class App extends Application {
                 throw new RuntimeException("No se pudo instanciar el controlador: " + tipoControlador.getName(), e);
             }
         });
+
         Parent root = loader.load();
         Scene scene = new Scene(root);
         stage.setTitle("RutaLimpia — Sistema de Gestión de Limpieza");
