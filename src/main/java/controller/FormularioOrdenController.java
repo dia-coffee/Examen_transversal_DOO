@@ -138,7 +138,7 @@ public class FormularioOrdenController {
                     .filter(o -> o.getContratante().getCodigo().equalsIgnoreCase(contratante.getCodigo()))
                     .count();
             lblCupoContratante.setText("Cupo Regla R2: " + usadas + " / " + RutaLimpiaRepository.MAX_ORDENES_POR_CONTRATANTE + " solicitudes utilizadas");
-        } catch (Exception ignored) {
+        } catch (PersistenciaException ignored) {
         }
     }
 
@@ -190,7 +190,7 @@ public class FormularioOrdenController {
                 estimado = visitas * (tarifaMaterial + recargo);
             }
             lblValorEstimado.setText(String.format("$%,.0f", estimado));
-        } catch (Exception e) {
+        } catch (NumberFormatException e) {
             lblValorEstimado.setText("$0");
         }
     }
@@ -260,8 +260,8 @@ public class FormularioOrdenController {
 
     private int parsearEntero(String texto, String mensajeError) {
         try {
-            return Integer.parseInt(texto.trim());
-        } catch (Exception e) {
+            return Integer.parseInt(texto == null ? "" : texto.trim());
+        } catch (NumberFormatException e) {
             throw new ValidacionException(mensajeError);
         }
     }
