@@ -9,16 +9,16 @@ Aplicación de escritorio en JavaFX para registrar, consultar, buscar, editar y 
 ![Maven](https://img.shields.io/badge/Maven-build-red)
 ![MySQL](https://img.shields.io/badge/MySQL-JDBC-informational)
 
-> Proyecto académico de **DSY1102 – Programación Orientada a Objetos** (Evaluación Final Transversal).Scene Builder
+> Proyecto académico de **DSY1102 – Programación Orientada a Objetos** (Evaluación Final Transversal).
 > Todos los datos son ficticios y la aplicación no usa servicios externos.
 >
-> **Estado: en desarrollo.** Este README parte con el diseño inicial y se actualiza a medida que avanza el proyecto.
+> **Estado:** funcionalidades implementadas; en fase de pruebas finales y cierre.
 
 ## Contexto del problema
 
 RutaLimpia es un servicio de limpieza especializada que atiende solicitudes de **limpieza de vidrios** y de **limpieza de tapices**. Hasta ahora llevaba el registro en planillas, lo que provocaba códigos duplicados, errores de cobro y dificultades de seguimiento.
 
-La aplicación busca reemplazar las planillas y permitir:
+La aplicación reemplaza las planillas y permite:
 
 - registrar solicitudes asociadas a un contratante, con códigos únicos;
 - calcular automáticamente el valor de cada solicitud según su tipo;
@@ -29,89 +29,93 @@ La aplicación busca reemplazar las planillas y permitir:
 
 | Integrante | Usuario de GitHub | Áreas principales |
 |---|---|---|
-| Diana Fuentes Godoy | [@dia-coffee](https://github.com/dia-coffee) | En discusión  |
-| Leslie Henríquez Cayuqueo | [@cosmolinda](https://github.com/cosmolinda) | En discusión |
+| Diana Fuentes Godoy | [@dia-coffee](https://github.com/dia-coffee) | Base de datos y vistas. |
+| Leslie Henríquez Cayuqueo | [@cosmolinda](https://github.com/cosmolinda) | desarrollador. |
 
 - **Sección:** 004D
 - **Docente:** Arturo Vargas
 
 ## Estado del proyecto
 
-**Fase actual:** diseño inicial y configuración del repositorio.
-
 **Funcionalidades**
 
-- [ ] RF1 – Registrar solicitud en una vista secundaria (contratante existente o nuevo)
-- [ ] RF2 – Listar solicitudes en `TableView` respaldado por `ObservableList`
-- [ ] RF3 – Búsqueda en tiempo real por código o nombre del contratante
-- [ ] RF4 – Editar solicitud con formulario precargado y código bloqueado
-- [ ] RF5 – Eliminar solicitud con confirmación
-- [ ] RF6 – Habilitar solo los campos propios del tipo de solicitud elegido
-- [ ] RF7 – Hoja CSS propia aplicada a todas las vistas
-- [ ] RF8 – Persistencia exclusiva en MySQL
-- [ ] R2 – Máximo 5 solicitudes por contratante (contando todos los estados)
-- [ ] I1 – Tema visual acorde al contexto de RutaLimpia
+- [x] RF1 – Registrar solicitud en una vista secundaria (contratante existente o nuevo)
+- [x] RF2 – Listar solicitudes en `TableView` respaldado por `ObservableList`
+- [x] RF3 – Búsqueda en tiempo real por código o nombre del contratante
+- [x] RF4 – Editar solicitud con formulario precargado y código bloqueado
+- [x] RF5 – Eliminar solicitud con confirmación
+- [x] RF6 – Mostrar solo los campos propios del tipo de solicitud elegido
+- [x] RF7 – Hoja CSS propia aplicada a todas las vistas
+- [x] RF8 – Persistencia exclusiva en MySQL
+- [x] R2 – Máximo 5 solicitudes por contratante (contando todos los estados)
+- [x] I1 – Tema visual acorde al contexto de RutaLimpia
 
 **Modelo y base de datos**
 
-- [x] Diseño inicial (borrador) de clases y modelo de datos
-- [ ] Clases del modelo con atributos privados tipados, constructores y getters/setters
-- [ ] Script SQL (tablas, restricciones y datos ficticios) en `database/`
-- [ ] MER normalizado (3FN) como archivo de imagen o PDF en `database/`, coherente con el script
+- [x] Clases del modelo con atributos privados tipados, constructores y getters/setters
+- [ ] Script SQL depurado (tablas, restricciones y datos ficticios) en `database/`
+- [ ] MER normalizado (3FN) en `database/`, coherente con el script
 
 **Cierre**
 
 - [ ] Pruebas manuales completas
 - [ ] Entrega en AVA (ZIP con `.git` + URL del repositorio)
 
+## Funcionalidades
+
+- **Ventana principal:** tarjetas con el total de órdenes, pendientes, en proceso y valor total; tabla de solicitudes con el estado resaltado por color; panel con el resumen (`obtenerResumen()`) de la solicitud seleccionada y botón para copiarlo.
+- **Búsqueda y filtro:** el texto ingresado filtra mientras se escribe, por código de la orden, descripción, y código o nombre del contratante; un selector filtra por estado.
+- **Formulario de registro y edición** (ventana modal): contratante existente o nuevo dentro del mismo flujo, campos específicos según el tipo de servicio, valor estimado en vivo y cupo disponible del contratante (regla R2). Al editar, el código y el tipo quedan bloqueados.
+- **Acciones sobre la tabla:** botones, menú contextual (clic derecho), doble clic para editar y tecla `Supr` para eliminar. «Avanzar estado» recorre `PENDIENTE` → `EN PROCESO` → `FINALIZADA` y vuelve a `PENDIENTE`.
+- **Mensajes:** cada validación fallida o error de base de datos se informa con un cuadro de diálogo descriptivo; la tabla solo se actualiza después de que MySQL confirma la operación.
+
 ## Reglas de negocio
 
 ### Tipos de solicitud y cálculo del valor
 
-`OrdenLimpieza` es la clase abstracta con los atributos comunes: código, descripción, cantidad de visitas, estado y referencia al contratante. Cada subtipo agrega dos atributos propios y redefine `calcularValor()`. Ambos implementan la interfaz de negocio `Resumible` (`obtenerResumen()`).
+`OrdenLimpieza` es la clase abstracta que agrupa los atributos comunes (código, descripción, cantidad de visitas, estado y contratante) e implementa la interfaz `Resumible`. Cada subtipo agrega dos atributos propios y redefine `calcularValor()` y `obtenerResumen()`.
 
 | Tipo | Atributos propios | Valor (CLP) |
 |---|---|---|
 | `LimpiezaVidrios` | metros cuadrados (1–500), acceso (normal / especial) | visitas × metros cuadrados × tarifa (normal $50 · especial $150) |
 | `LimpiezaTapices` | material (tela / cuero), tratamiento (normal / profundo) | visitas × (tarifa por material + recargo por tratamiento); tela $2.000 · cuero $3.500 · normal $0 · profundo $500 |
 
-Casos de prueba de referencia:
+Casos de referencia del enunciado:
 
-| Código | Datos | Valor esperado |
+| Caso | Datos | Valor esperado |
 |---|---|---|
-| LIM-0001 | LimpiezaVidrios, 2 visitas, 10 m², acceso especial | $3.000 |
-| LIM-0002 | LimpiezaTapices, 3 visitas, cuero, tratamiento profundo | $12.000 |
+| Ejemplo 1 | Vidrios, 2 visitas, 10 m², acceso especial | $3.000 |
+| Ejemplo 2 | Tapices, 3 visitas, cuero, tratamiento profundo | $12.000 |
+
+En los datos de ejemplo del script, estos casos son `LIM-0001` y `LIM-0002`.
+
+Los valores categóricos (estado, acceso, material y tratamiento) se almacenan en mayúsculas: `PENDIENTE`, `EN PROCESO`, `FINALIZADA`, `NORMAL`, `ESPECIAL`, `TELA`, `CUERO`, `PROFUNDO`.
 
 ### Contratante y solicitudes
 
 - Contratante: código único `ENT-0001`; nombre y correo obligatorios, con correo de formato válido.
 - Un contratante puede tener cero o muchas solicitudes; cada solicitud pertenece a exactamente un contratante.
-- **Regla R2:** máximo 5 solicitudes por contratante, contando todos los estados; el exceso se rechaza con un mensaje descriptivo.
+- **Regla R2:** máximo 5 solicitudes por contratante, contando todos los estados. Se valida en `RutaLimpiaRepository` al registrar una solicitud y también al reasignarla a otro contratante durante una edición.
 - Código de solicitud `LIM-0001`: único entre ambos tipos e inmutable después del registro.
-- Estados: `Pendiente` → `En proceso` → `Finalizada`; toda solicitud nueva inicia en `Pendiente`.
-- Validaciones: descripción y datos del contratante no vacíos; visitas entre 1 y 100; rangos y opciones válidas según el tipo; código válido y no duplicado; contratante existente o registrado durante el ingreso. Los errores se rechazan con mensajes descriptivos y se capturan con excepciones específicas.
+- Estados: toda solicitud nueva inicia en `PENDIENTE`.
+- Validaciones: descripción y datos del contratante no vacíos; visitas entre 1 y 100; rangos y opciones válidas según el tipo; código con formato válido y no duplicado; contratante existente o registrado durante el ingreso. Los errores se informan con mensajes descriptivos mediante `ValidacionException` (reglas del modelo y del Repository) y `PersistenciaException` (errores de acceso a datos).
 
-## Diseño inicial
+## Arquitectura
 
-Este diseño es un borrador y puede cambiar durante el desarrollo.
-
-### Arquitectura
-
-El proyecto sigue el patrón Modelo-Vista-Controlador y accede a los datos mediante DAO/Repository. El controlador solo conoce al Repository, el Repository depende de la interfaz DAO y el SQL vive únicamente en el DAO concreto.
+El proyecto sigue el patrón Modelo-Vista-Controlador y accede a los datos mediante DAO/Repository. Los controladores solo conocen al Repository; el Repository depende de las interfaces DAO; el SQL y la conexión viven únicamente en los DAO concretos. `App` compone las piezas (DAO → Repository) e inyecta el Repository en `MainController` mediante `setControllerFactory`.
 
 ```mermaid
 flowchart LR
-    U[Usuario] -->|Evento de la interfaz| V["Vista (FXML + CSS)"]
-    V -->|"@FXML / eventos"| C[Controlador]
-    C -->|Solicita operación| R[Repository]
-    R -->|Usa el contrato| I[Interfaz DAO]
-    D["DAO concreto (JDBC)"] -.->|implementa| I
-    D -->|PreparedStatement| DB[("MySQL")]
-    DB -->|"ResultSet / filas"| D
-    D -->|Objetos del modelo| R
-    R -->|Resultado| C
-    C -->|Refresca| O[ObservableList]
-    O -->|Actualización automática| V
+    U[Usuario] -->|eventos| V["Vista<br/>FXML + CSS"]
+    V --> C["Controladores<br/>MainController<br/>FormularioOrdenController"]
+    C -->|solicita operación| R["RutaLimpiaRepository"]
+    R -->|usa el contrato| I["Interfaces DAO<br/>OrdenLimpiezaDAO<br/>ContratanteDAO"]
+    D["DAOs MySQL (JDBC)<br/>OrdenLimpiezaMySQLDAO<br/>ContratanteMySQLDAO"] -.->|implementan| I
+    D -->|abre conexión| K["ConexionMySQL"]
+    K --> DB[("MySQL")]
+    R -->|objetos del modelo| C
+    C -->|actualiza| O["ObservableList"]
+    O -->|refresco automático| V
 ```
 
 ### Modelo de clases
@@ -123,15 +127,6 @@ classDiagram
         +obtenerResumen() String
     }
 
-    class Contratante {
-        -String codigo
-        -String nombre
-        -String correo
-        +getCodigo() String
-        +getNombre() String
-        +getCorreo() String
-    }
-
     class OrdenLimpieza {
         <<abstract>>
         -String codigo
@@ -139,105 +134,67 @@ classDiagram
         -int cantidadVisitas
         -String estado
         -Contratante contratante
-        +calcularValor()* int
+        +getTipo()* String
+        +calcularValor()* double
     }
 
     class LimpiezaVidrios {
         -int metrosCuadrados
         -String acceso
-        +calcularValor() int
+        +getTipo() String
+        +calcularValor() double
         +obtenerResumen() String
     }
 
     class LimpiezaTapices {
         -String material
         -String tratamiento
-        +calcularValor() int
+        +getTipo() String
+        +calcularValor() double
         +obtenerResumen() String
     }
 
-    OrdenLimpieza "0..*" --> "1" Contratante : pertenece a
+    class Contratante {
+        -String codigo
+        -String nombre
+        -String correo
+    }
+
+    Resumible <|.. OrdenLimpieza
     OrdenLimpieza <|-- LimpiezaVidrios
     OrdenLimpieza <|-- LimpiezaTapices
-    Resumible <|.. LimpiezaVidrios
-    Resumible <|.. LimpiezaTapices
+    OrdenLimpieza "0..*" --> "1" Contratante : pertenece a
 ```
 
-El diagrama es simplificado: omite constructores y métodos de acceso (`Contratante` muestra solo sus getters a modo de ejemplo). En el código, todas las clases del modelo tienen atributos privados tipados, constructores y getters/setters.
+El diagrama omite constructores y métodos de acceso. Todas las clases del modelo tienen atributos privados tipados, constructores y getters/setters; las validaciones viven en los setters y constructores.
 
-### Modelo de datos
+### Responsabilidades por capa
 
-Objetivos del diseño de persistencia:
+| Capa | Clases | Responsabilidad |
+|---|---|---|
+| Modelo | `model/` | Entidades, reglas de validación, cálculo del valor y resumen |
+| Vista | `resources/view/` | Pantallas FXML y hoja de estilos CSS |
+| Controlador | `MainController`, `FormularioOrdenController` | Eventos, navegación entre vistas, actualización de la `ObservableList` |
+| Repository | `RutaLimpiaRepository` | Punto único de acceso a datos para los controladores; regla R2; búsqueda |
+| Contrato de datos | `OrdenLimpiezaDAO`, `ContratanteDAO` | Interfaces que definen las operaciones de persistencia |
+| DAO concreto | `OrdenLimpiezaMySQLDAO`, `ContratanteMySQLDAO` | Implementación JDBC con `PreparedStatement` |
+| Conexión | `ConexionMySQL` | Parámetros centralizados, apertura y cierre de la conexión |
 
-- esquema normalizado hasta tercera forma normal, sin redundancias ni pérdida de los atributos específicos de cada subtipo;
-- operaciones CRUD con `PreparedStatement` y parámetros tipados, verificando las filas afectadas;
-- liberación de `Connection`, `PreparedStatement` y `ResultSet` con try-with-resources;
-- escrituras que afectan más de una tabla dentro de una transacción (commit / rollback).
+## Base de datos
 
-```mermaid
-erDiagram
-    CONTRATANTE ||--o{ ORDEN_LIMPIEZA : solicita
-    ORDEN_LIMPIEZA ||--o| LIMPIEZA_VIDRIOS : especializa
-    ORDEN_LIMPIEZA ||--o| LIMPIEZA_TAPICES : especializa
+![Modelo entidad-relación de RutaLimpia](poner el mer actualizado)
 
-    CONTRATANTE {
-        varchar codigo PK "ENT-XXXX (UNIQUE)"
-        varchar nombre "NOT NULL"
-        varchar correo "NOT NULL"
-    }
+- **Motor:** MySQL 8.0.16 o superior (las restricciones `CHECK` se aplican desde esa versión).
+- **Tablas:** `CONTRATANTE`, `ORDEN_LIMPIEZA` (campos comunes y columna `TIPO`), `LIMPIEZA_VIDRIOS` y `LIMPIEZA_TAPICES` (una tabla por subtipo, cuya clave primaria es a la vez clave foránea hacia `ORDEN_LIMPIEZA`).
+- **Restricciones:** claves primarias y foráneas, formato de códigos (`ENT-0000`, `LIM-0000`), rangos de visitas y metros cuadrados, y listas de valores permitidos para tipo, estado, acceso, material y tratamiento.
+- **Script de creación y datos de ejemplo:** `database/script_rutalimpia.sql`. Crea el usuario `alumno_java` (solo `SELECT`, `INSERT`, `UPDATE` y `DELETE`), elimina y vuelve a crear las tablas, por lo que borra los datos existentes, y carga 4 contratantes y 9 órdenes (3 por estado). `ENT-0001` tiene 5 órdenes para probar la regla R2 y `ENT-0004` ninguna.
 
-    ORDEN_LIMPIEZA {
-        varchar codigo PK "LIM-XXXX (UNIQUE)"
-        varchar tipo "VIDRIOS / TAPICES"
-        varchar descripcion "NOT NULL"
-        int cantidad_visitas "CHECK 1..100"
-        varchar estado "Pendiente / En proceso / Finalizada"
-        varchar contratante_codigo FK "NOT NULL"
-    }
+Persistencia:
 
-    LIMPIEZA_VIDRIOS {
-        varchar orden_codigo PK, FK
-        int metros_cuadrados "CHECK 1..500"
-        varchar acceso "normal / especial"
-    }
-
-    LIMPIEZA_TAPICES {
-        varchar orden_codigo PK, FK
-        varchar material "tela / cuero"
-        varchar tratamiento "normal / profundo"
-    }
-```
-
-El diagrama anterior es un borrador de ejemplo: El MER normalizado que se entregara es un archivo de imagen o PDF en `database/` (por ejemplo `MER_RutaLimpia.png`), que debe coincidir tabla por tabla con `script_rutalimpia.sql`; este diagrama se actualizara cuando el diseño final esté cerrado.
-
-### Pendientes de diseño
-
-- Garantizar la consistencia entre `tipo` y la tabla hija correspondiente (por ejemplo, FK compuesta y `CHECK`, o prescindir de `tipo`).
-- Definir las restricciones `CHECK` de estado, acceso, material y tratamiento en el script SQL.
-
-## Estructura planificada del repositorio
-
-```
-RutaLimpia/
-├── database/
-│   ├── script_rutalimpia.sql          # creación de tablas y restricciones + datos ficticios
-│   └── MER_RutaLimpia.png             # modelo entidad-relación (se agrega al cerrar el diseño)
-├── src/
-│   └── main/
-│       ├── java/com/rutalimpia/
-│       │   ├── MainApp.java           # punto de entrada JavaFX
-│       │   ├── model/                 # Contratante, OrdenLimpieza, LimpiezaVidrios, LimpiezaTapices, Resumible
-│       │   ├── exception/             # excepciones específicas de dominio y persistencia
-│       │   ├── dao/                   # interfaces DAO, implementaciones JDBC y ConexionBD
-│       │   ├── repository/            # acceso centralizado a datos y reglas (incluida R2)
-│       │   └── controller/            # controladores FXML
-│       └── resources/com/rutalimpia/
-│           ├── view/                  # vistas .fxml (Scene Builder)
-│           └── css/                   # hoja de estilos (tema visual, I1)
-├── .gitignore
-├── pom.xml
-└── README.md
-```
+- todas las sentencias usan `PreparedStatement` con parámetros tipados;
+- las operaciones de escritura verifican las filas afectadas;
+- `Connection`, `PreparedStatement` y `ResultSet` se liberan con try-with-resources;
+- registrar, editar y eliminar una solicitud tocan la tabla padre y la hija dentro de una transacción (commit / rollback), de modo que no quedan registros a medias.
 
 ## Cómo ejecutar
 
@@ -245,23 +202,54 @@ RutaLimpia/
 
 - JDK 21
 - Maven
-- MySQL
-- IntelliJ IDEA y Scene Builder
+- MySQL 8.0.16 o superior
+- Opcional: IntelliJ IDEA y Scene Builder
 
-### Instalación y ejecución
+## Estructura del repositorio
 
-Se completará cuando exista la primera versión ejecutable: clonar el repositorio, crear la base con el script de `database/`, configurar la conexión y ejecutar con Maven.
+```
+Examen_transversal_DOO/
+├── database/
+│   ├── script_rutalimpia.sql          # tablas, restricciones y datos de ejemplo
+│   └── MER_RutaLimpia.png             # modelo entidad-relación
+├── src/main/
+│   ├── java/
+│   │   ├── app/App.java               # punto de entrada JavaFX; compone DAO, Repository y controlador
+│   │   ├── model/                     # Resumible, OrdenLimpieza, LimpiezaVidrios, LimpiezaTapices, Contratante, ValidacionException
+│   │   ├── dao/                       # interfaces DAO, implementaciones MySQL y PersistenciaException
+│   │   ├── database/ConexionMySQL.java
+│   │   ├── repository/RutaLimpiaRepository.java
+│   │   └── controller/                # MainController y FormularioOrdenController
+│   └── resources/view/                # main-view.fxml, formulario-orden.fxml y estilos.css
+├── .gitignore
+├── pom.xml
+└── README.md
+```
+
+## Pruebas manuales
+
+- [ ] Las nueve órdenes de ejemplo suman $38.500; `LIM-0001` y `LIM-0002` (los ejemplos del enunciado) muestran $3.000 y $12.000
+- [ ] Se rechazan código duplicado, código con formato inválido, campos vacíos, cantidades fuera de rango y correo inválido
+- [ ] Registro con contratante existente y con contratante nuevo
+- [ ] Edición con código y tipo bloqueados; cancelar no altera los datos
+- [ ] Eliminación cancelada y eliminación confirmada; sin selección se informa al usuario
+- [ ] La búsqueda se actualiza mientras se escribe y recupera todos los registros al limpiarla; el filtro por estado funciona
+- [ ] Los datos siguen ahí al cerrar y volver a abrir la aplicación
+- [ ] Con MySQL apagado se muestra un mensaje de error y no se informa una operación exitosa
+- [ ] R2: la sexta solicitud de `ENT-0001` se rechaza con mensaje, también al reasignar otra solicitud a ese contratante durante una edición
+- [ ] El tema visual (I1) se aplica a la ventana principal, al formulario y a los cuadros de diálogo
 
 ## Trabajo con Git
 
-- `main` se mantiene estable; cada funcionalidad se desarrolla en una rama propia (por ejemplo, `feature/modelo`) y se integra con un Pull Request revisado por la otra persona del equipo 
+- `main` se mantiene estable; cada funcionalidad se desarrolla en una rama propia (por ejemplo, `feature/modelo`) y se integra con un Pull Request revisado por la otra persona del equipo
 - Los commits describen el cambio concreto realizado
 - Cada integrante trabaja desde su propia cuenta de GitHub
 
-## Herramientas utilizadas para escribir este Readme 
-https://www.aluracursos.com/blog/como-escribir-un-readme-increible-en-tu-github}
-https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables
-https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
+## Herramientas utilizadas para escribir este Readme
+
+- https://www.aluracursos.com/blog/como-escribir-un-readme-increible-en-tu-github
+- https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-tables
+- https://docs.github.com/es/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams
 
 ## Créditos
 
